@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if simulation_details %}Security Simulation Report{% else %}API Security Analysis Report{% endif %}</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Color System - Modern Professional */
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-200: #bfdbfe;
+            --primary-300: #93c5fd;
+            --primary-400: #60a5fa;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --primary-800: #1e40af;
+            --primary-900: #1e3a8a;
+            
+            --success-50: #f0fdf4;
+            --success-100: #dcfce7;
+            --success-200: #bbf7d0;
+            --success-300: #86efac;
+            --success-400: #4ade80;
+            --success-500: #22c55e;
+            --success-600: #16a34a;
+            --success-700: #15803d;
+            --success-800: #166534;
+            --success-900: #14532d;
+            
+            --warning-50: #fffbeb;
+            --warning-100: #fef3c7;
+            --warning-200: #fde68a;
+            --warning-300: #fcd34d;
+            --warning-400: #fbbf24;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+            --warning-700: #b45309;
+            --warning-800: #92400e;
+            --warning-900: #78350f;
+            
+            --danger-50: #fef2f2;
+            --danger-100: #fee2e2;
+            --danger-200: #fecaca;
+            --danger-300: #fca5a5;
+            --danger-400: #f87171;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            --danger-700: #b91c1c;
+            --danger-800: #991b1b;
+            --danger-900: #7f1d1d;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            /* Semantic Colors */
+            --bg-primary: var(--gray-50);
+            --bg-secondary: #ffffff;
+            --bg-tertiary: var(--gray-100);
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-600);
+            --text-tertiary: var(--gray-500);
+            --border-light: var(--gray-200);
+            --border-medium: var(--gray-300);
+            --border-dark: var(--gray-400);
+            
+            /* Shadows */
+            --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* Animations */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Spacing */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            --space-20: 5rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            --radius-full: 9999px;
+            
+            /* Layout */
+            --container-max-width: 1400px;
+            --header-height: 4rem;
+            --sidebar-width: 16rem;
+            --tab-height: 3rem;
+        }
+
+        /* Modern Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Layout Structure */
+        .main-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: var(--header-height);
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-badge {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .content-wrapper {
+            flex: 1;
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6);
+            width: 100%;
+        }
+
+        /* Tab System */
+        .tab-container {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-bottom: var(--space-8);
+        }
+
+        .tab-nav {
+            display: flex;
+            background-color: var(--bg-tertiary);
+            padding: var(--space-2);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: max-content;
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            position: relative;
+        }
+
+        .tab-button:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .tab-button.active {
+            background-color: var(--bg-secondary);
+            color: var(--primary-600);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+        }
+
+        .tab-button .tab-icon {
+            font-size: 1rem;
+        }
+
+        .tab-content {
+            padding: var(--space-8);
+            min-height: 600px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn var(--transition-normal) ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Components */
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all var(--transition-normal);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .card-header {
+            padding: var(--space-6);
+            border-bottom: 1px solid var(--border-light);
+            background-color: var(--bg-tertiary);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .card-body {
+            padding: var(--space-6);
+        }
+
+        .card-footer {
+            padding: var(--space-6);
+            border-top: 1px solid var(--border-light);
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            gap: var(--space-6);
+        }
+
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+        @media (max-width: 1024px) {
+            .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 640px) {
+            .grid-cols-4,
+            .grid-cols-3,
+            .grid-cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-500);
+        }
+
+        .stat-card.success::before { background: var(--success-500); }
+        .stat-card.warning::before { background: var(--warning-500); }
+        .stat-card.danger::before { background: var(--danger-500); }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: var(--space-3);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive { color: var(--success-600); }
+        .stat-change.negative { color: var(--danger-600); }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: var(--space-4);
+            }
+            
+            .header-content {
+                padding: 0 var(--space-4);
+            }
+            
+            .tab-content {
+                padding: var(--space-6) var(--space-4);
+            }
+            
+            .card-body,
+            .card-header,
+            .card-footer {
+                padding: var(--space-4);
+            }
+            
+            .stat-card {
+                padding: var(--space-4);
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-light);
+            border-radius: 50%;
+            border-top-color: var(--primary-500);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-indicator.success {
+            background-color: var(--success-100);
+            color: var(--success-800);
+        }
+
+        .status-indicator.warning {
+            background-color: var(--warning-100);
+            color: var(--warning-800);
+        }
+
+        .status-indicator.danger {
+            background-color: var(--danger-100);
+            color: var(--danger-800);
+        }
+
+        .status-indicator.info {
+            background-color: var(--primary-100);
+            color: var(--primary-800);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-600);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-700);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-200);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-300);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-600);
+            border: 2px solid var(--primary-600);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-600);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <i class="fas fa-shield-alt" style="color: var(--primary-600); font-size: 1.5rem;"></i>
+                    <h1>{% if simulation_details %}Security Simulation{% else %}API Security Analysis{% endif %}</h1>
+                    {% if simulation_details %}
+                        <span class="header-badge">Simulation</span>
+                    {% else %}
+                        <span class="header-badge">Live Analysis</span>
+                    {% endif %}
+                </div>
+                <div class="header-actions">
+                    <span class="status-indicator info">
+                        <i class="fas fa-clock"></i>
+                        {{ analysis_duration or "N/A" }}
+                    </span>
+                    {% if base_url %}
+                    <span class="status-indicator success">
+                        <i class="fas fa-link"></i>
+                        Connected
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content-wrapper">
+            <div class="tab-container">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-button active" data-tab="overview">
+                        <i class="fas fa-tachometer-alt tab-icon"></i>
+                        Overview
+                    </button>
+                    <button class="tab-button" data-tab="analysis">
+                        <i class="fas fa-search tab-icon"></i>
+                        API Analysis
+                    </button>
+                    <button class="tab-button" data-tab="security">
+                        <i class="fas fa-shield-alt tab-icon"></i>
+                        Security Findings
+                    </button>
+                    <button class="tab-button" data-tab="vulnerabilities">
+                        <i class="fas fa-exclamation-triangle tab-icon"></i>
+                        Vulnerabilities
+                    </button>
+                    {% if anomaly_detection %}
+                    <button class="tab-button" data-tab="anomaly">
+                        <i class="fas fa-brain tab-icon"></i>
+                        AI Detection
+                    </button>
+                    {% endif %}
+                    <button class="tab-button" data-tab="logs">
+                        <i class="fas fa-list-alt tab-icon"></i>
+                        Logs & Reports
+                    </button>
+                </nav>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Overview Tab -->
+                    <div class="tab-panel active" id="overview">
+                        <div class="grid grid-cols-4">
+                            <!-- Overview Stats -->
+                            {% if api_analysis and api_analysis.endpoint_stats %}
+                            <div class="stat-card">
+                                <div class="stat-value">{{ api_analysis.endpoint_stats.total or 0 }}</div>
+                                <div class="stat-label">Total Endpoints</div>
+                                {% if api_analysis.endpoint_stats.total > 10 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    High Coverage
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="stat-card success">
+                                <div class="stat-value">{{ api_analysis.endpoint_stats.secured or 0 }}</div>
+                                <div class="stat-label">Secured Endpoints</div>
+                                {% if api_analysis.endpoint_stats.secured > 0 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-shield-check"></i>
+                                    Protected
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+                            <div class="stat-card warning">
+                                <div class="stat-value">{{ fuzzing_results.potential_vulnerabilities|length or 0 }}</div>
+                                <div class="stat-label">Vulnerabilities Found</div>
+                                {% if fuzzing_results.potential_vulnerabilities|length > 0 %}
+                                <div class="stat-change negative">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Requires Attention
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            {% if fuzzing_results and fuzzing_results.statistics %}
+                            <div class="stat-card">
+                                <div class="stat-value">{{ "%.2f"|format(fuzzing_results.statistics.average_response_time or 0) }}s</div>
+                                <div class="stat-label">Avg Response Time</div>
+                                {% if fuzzing_results.statistics.average_response_time < 1.0 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    Fast
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Quick Summary Cards -->
+                        <div class="grid grid-cols-2" style="margin-top: var(--space-8);">
+                            <!-- Security Score Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-shield-alt" style="color: var(--primary-600);"></i>
+                                        Security Score
+                                    </h3>
+                                    <p class="card-subtitle">Overall security assessment</p>
+                                </div>
+                                <div class="card-body">
+                                    {% set total_endpoints = api_analysis.endpoint_stats.total or 0 %}
+                                    {% set secured_endpoints = api_analysis.endpoint_stats.secured or 0 %}
+                                    {% set security_score = ((secured_endpoints / total_endpoints * 100) if total_endpoints > 0 else 0) | round(1) %}
+                                    
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
+                                        <span style="font-size: 3rem; font-weight: 800; color: 
+                                            {% if security_score >= 80 %}var(--success-600){% elif security_score >= 60 %}var(--warning-600){% else %}var(--danger-600){% endif %};">
+                                            {{ security_score }}%
+                                        </span>
+                                        <div style="text-align: right;">
+                                            {% if security_score >= 80 %}
+                                                <div class="status-indicator success">Excellent</div>
+                                            {% elif security_score >= 60 %}
+                                                <div class="status-indicator warning">Good</div>
+                                            {% else %}
+                                                <div class="status-indicator danger">Needs Improvement</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="background-color: var(--gray-200); height: 8px; border-radius: var(--radius-full); overflow: hidden;">
+                                        <div style="height: 100%; width: {{ security_score }}%; background: linear-gradient(90deg, 
+                                            {% if security_score >= 80 %}var(--success-500), var(--success-600){% elif security_score >= 60 %}var(--warning-500), var(--warning-600){% else %}var(--danger-500), var(--danger-600){% endif %}); 
+                                            border-radius: var(--radius-full); transition: width 1s ease-out;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Risk Assessment Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: var(--warning-600);"></i>
+                                        Risk Assessment
+                                    </h3>
+                                    <p class="card-subtitle">Vulnerability breakdown</p>
+                                </div>
+                                <div class="card-body">
+                                    {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+                                        {% set high_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "High") | list | length %}
+                                        {% set medium_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Medium") | list | length %}
+                                        {% set low_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Low") | list | length %}
+                                        
+                                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4);">
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger-600);">{{ high_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">High Risk</div>
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning-600);">{{ medium_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Medium Risk</div>
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600);">{{ low_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Low Risk</div>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div style="text-align: center; padding: var(--space-6);">
+                                            <i class="fas fa-shield-check" style="font-size: 3rem; color: var(--success-500); margin-bottom: var(--space-4);"></i>
+                                            <p style="color: var(--text-secondary);">No vulnerabilities detected</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Analysis Tab -->
+                    <div class="tab-panel" id="analysis">
+                        <!-- Content will be added in next step -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">API Analysis Details</h3>
+                                <p class="card-subtitle">Comprehensive endpoint analysis and statistics</p>
+                            </div>
+                            <div class="card-body">
+                                <p>API analysis content will be implemented in the next step...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Findings Tab -->
+                    <div class="tab-panel" id="security">
+                        <!-- Content will be added in next step -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Security Findings</h3>
+                                <p class="card-subtitle">Authentication, authorization, and security headers</p>
+                            </div>
+                            <div class="card-body">
+                                <p>Security findings content will be implemented in the next step...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vulnerabilities Tab -->
+                    <div class="tab-panel" id="vulnerabilities">
+                        <!-- Content will be added in next step -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Vulnerability Assessment</h3>
+                                <p class="card-subtitle">Detailed vulnerability analysis and recommendations</p>
+                            </div>
+                            <div class="card-body">
+                                <p>Vulnerability assessment content will be implemented in the next step...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anomaly Detection Tab -->
+                    {% if anomaly_detection %}
+                    <div class="tab-panel" id="anomaly">
+                        <!-- Content will be added in next step -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">AI-Based Anomaly Detection</h3>
+                                <p class="card-subtitle">Machine learning analysis results</p>
+                            </div>
+                            <div class="card-body">
+                                <p>Anomaly detection content will be implemented in the next step...</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Logs & Reports Tab -->
+                    <div class="tab-panel" id="logs">
+                        <!-- Content will be added in next step -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Logs & Reports</h3>
+                                <p class="card-subtitle">System logs and downloadable reports</p>
+                            </div>
+                            <div class="card-body">
+                                <p>Logs and reports content will be implemented in the next step...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+
+                    // Remove active class from all buttons and panels
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabPanels.forEach(panel => panel.classList.remove('active'));
+
+                    // Add active class to clicked button and corresponding panel
+                    this.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

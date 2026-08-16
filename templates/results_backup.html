@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Security Analysis Report</title>
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Prism.js for code highlighting -->
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.24.1/prism.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.24.1/themes/prism-tomorrow.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Base Colors */
+            --blue-primary: #1a73e8;
+            --blue-secondary: #4285f4;
+            --green-primary: #0f9d58;
+            --yellow-primary: #f4b400;
+            --red-primary: #db4437;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-400: #bdc1c6;
+            --gray-500: #9aa0a6;
+            --gray-600: #80868b;
+            --gray-700: #5f6368;
+            --gray-800: #3c4043;
+            --gray-900: #202124;
+            
+            /* Theme Colors */
+            --primary-color: var(--blue-primary);
+            --secondary-color: var(--blue-secondary);
+            --success-color: var(--green-primary);
+            --warning-color: var(--yellow-primary);
+            --danger-color: var(--red-primary);
+            
+            /* Semantic Colors */
+            --bg-primary: var(--gray-50);
+            --bg-secondary: #ffffff;
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --border-color: var(--gray-300);
+            --hover-color: var(--gray-100);
+            
+            /* Effect Colors */
+            --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.1);
+            --shadow-md: 0 2px 4px rgba(60, 64, 67, 0.15);
+            --shadow-lg: 0 4px 8px rgba(60, 64, 67, 0.2);
+            --shadow-xl: 0 8px 16px rgba(60, 64, 67, 0.25);
+            
+            /* Risk Colors */
+            --high-risk-start: var(--red-primary);
+            --high-risk-end: #ff6b6b;
+            --medium-risk-start: var(--yellow-primary);
+            --medium-risk-end: #ffd93d;
+            --low-risk-start: var(--green-primary);
+            --low-risk-end: #34d399;
+            
+            /* Elevations */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            
+            /* Animations */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Layout */
+            --container-width: 1200px;
+            --header-height: 64px;
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 16px;
+            
+            /* Grid System */
+            --grid-gap: 1.5rem;
+            --grid-columns: 12;
+        }
+
+        /* Modern Reset */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+        }
+
+        /* Layout Components */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Card Components */
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Data Visualization */
+        .chart-container {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-md);
+            margin: 1.5rem 0;
+            min-height: 300px;
+        }
+
+        .vuln-bars {
+            margin: 2rem 0;
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .vuln-bar {
+            height: 24px;
+            border-radius: var(--border-radius-sm);
+            margin: 8px 0;
+            transition: width var(--transition-normal), transform var(--transition-normal);
+            position: relative;
+            width: 0;
+            animation: slideRight var(--transition-slow) forwards ease-out;
+        }
+
+        @keyframes slideRight {
+            from { width: 0; }
+            to { width: var(--bar-width); }
+        }
+
+        .vuln-bar:hover {
+            transform: scaleY(1.1);
+        }
+
+        .vuln-bar.high {
+            background: linear-gradient(90deg, var(--danger-color), #ff6b6b);
+        }
+
+        .vuln-bar.medium {
+            background: linear-gradient(90deg, var(--warning-color), #ffd93d);
+        }
+
+        .vuln-bar.low {
+            background: linear-gradient(90deg, var(--success-color), #34d399);
+        }
+
+        .vuln-bar::after {
+            content: attr(data-value);
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .vuln-summary {
+            margin-top: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .vuln-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-primary);
+            margin: 0;
+        }
+
+        .vuln-bar-wrapper {
+            margin-bottom: 1.5rem;
+        }
+
+        .vuln-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .vuln-label.high { color: var(--high-risk-start); }
+        .vuln-label.medium { color: var(--medium-risk-start); }
+        .vuln-label.low { color: var(--low-risk-start); }
+
+        .vuln-bar {
+            position: relative;
+            height: 24px;
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-primary);
+            width: var(--bar-width, 0%);
+            transition: width var(--transition-slow) ease-out;
+            overflow: hidden;
+        }
+
+        .vuln-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            transition: transform var(--transition-normal);
+        }
+
+        .vuln-bar:hover::before {
+            transform: scaleX(1.02);
+        }
+
+        .vuln-bar-value {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        .vuln-bar.high { 
+            background: linear-gradient(90deg, var(--high-risk-start), var(--high-risk-end));
+            box-shadow: 0 2px 4px rgba(219, 68, 55, 0.2);
+        }
+
+        .vuln-bar.medium { 
+            background: linear-gradient(90deg, var(--medium-risk-start), var(--medium-risk-end));
+            box-shadow: 0 2px 4px rgba(244, 180, 0, 0.2);
+        }
+
+        .vuln-bar.low { 
+            background: linear-gradient(90deg, var(--low-risk-start), var(--low-risk-end));
+            box-shadow: 0 2px 4px rgba(15, 157, 88, 0.2);
+        }
+
+        .vuln-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .vuln-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vuln-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .vuln-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .vuln-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .vuln-card.high::before { background: linear-gradient(90deg, var(--high-risk-start), var(--high-risk-end)); }
+        .vuln-card.medium::before { background: linear-gradient(90deg, var(--medium-risk-start), var(--medium-risk-end)); }
+        .vuln-card.low::before { background: linear-gradient(90deg, var(--low-risk-start), var(--low-risk-end)); }
+
+        .vuln-card.high i { color: var(--high-risk-start); }
+        .vuln-card.medium i { color: var(--medium-risk-start); }
+        .vuln-card.low i { color: var(--low-risk-start); }
+        .vuln-card.total i { color: var(--primary-color); }
+
+        .vuln-card .vuln-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin: 0.5rem 0;
+        }
+
+        .vuln-card .vuln-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .vuln-card.total {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .vuln-card.total .vuln-count,
+        .vuln-card.total .vuln-label,
+        .vuln-card.total i {
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--grid-gap);
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn var(--transition-normal) ease-out forwards;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 0 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                min-height: 200px;
+            }
+        }
+        :root {
+            --dark-gray: #202124;
+            --border-color: #dadce0;
+            --hover-color: #e8f0fe;
+            --card-shadow: 0 2px 4px rgba(0,0,0,.1);
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Animated Stats Card */
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Progress Indicators */
+        .progress-ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary-color) var(--progress),
+                #e0e0e0 var(--progress)
+            );
+            position: relative;
+        }
+
+        .progress-ring::before {
+            content: attr(data-progress);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Collapsible Sections */
+        .section {
+            margin-bottom: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1rem 1.5rem;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-content {
+            padding: 1.5rem;
+            background: white;
+        }
+
+        /* Cards with Hover Effects */
+        .card {
+            background: white;
+            padding: 1.25rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+            border-color: var(--primary-color);
+        }
+
+        /* Timeline for Events */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            border-left: 2px solid var(--border-color);
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 2px solid white;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--dark-gray);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .code-block-header {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.1);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: monospace;
+        }
+
+        .stat-card {
+            display: inline-block;
+            padding: 15px;
+            margin: 10px;
+            min-width: 200px;
+            text-align: center;
+            background: var(--light-gray);
+            border-radius: 4px;
+        }
+
+        .severity-high { color: var(--danger-color); }
+        .severity-medium { color: var(--warning-color); }
+        .severity-low { color: var(--success-color); }
+
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        h2 { color: var(--primary-color); margin-top: 0; }
+        h3 { color: #34495e; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+
+        .endpoint-list { list-style: none; padding: 0; }
+        .endpoint-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: var(--light-gray);
+            border-radius: 4px;
+        }
+
+        /* API Method Badges */
+        .method {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 16px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-right: 0.75rem;
+            min-width: 80px;
+            justify-content: center;
+        }
+
+        .method-get {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+
+        .method-post {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .method-put {
+            background: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffcc80;
+        }
+
+        .method-delete {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        .method-patch {
+            background: #f3e5f5;
+            color: #7b1fa2;
+            border: 1px solid #ce93d8;
+        }
+
+        /* Security Score Indicator */
+        .security-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .score-high {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .score-medium {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .score-low {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.5rem 1rem;
+            background: var(--dark-gray);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        [data-tooltip]:hover:before {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-shield-alt"></i>
+            API Security Scanner
+        </a>
+        <div class="nav-links">
+            <a href="/simulate" class="simulate-btn" title="Simulate intrusion and show prediction">
+                <i class="fas fa-bug"></i> Simulate Intrusion
+            </a>
+            <a href="#" onclick="toggleTheme()" class="theme-toggle" style="margin-left:1rem;">
+                <i class="fas fa-moon"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Logs Panel -->
+    <div class="container" style="margin-top: 1rem;">
+        <div class="card" style="background: #0b0b0b; color: #e6edf3; padding: 1rem;">
+            <h3 style="margin-bottom: 0.5rem; color: #fff;">Runtime Logs</h3>
+            <div class="logs-box" style="max-height: 320px; overflow: auto; background: #070707; border-radius: 6px; padding: 0.75rem; border: 1px solid #222;">
+                {% if logs %}
+                    {% for entry in logs %}
+                    <div class="log-entry" style="font-family: monospace; font-size: 0.85rem; margin-bottom: 0.35rem;">
+                        <span class="log-time" style="color: #9aa0a6;">[{{ entry.timestamp }}]</span>
+                        {% if entry.level == 'ERROR' %}
+                            <span class="log-level" style="color: #ff6b6b; font-weight: 700; margin-left: 0.5rem;">ERROR</span>
+                        {% elif entry.level == 'WARNING' %}
+                            <span class="log-level" style="color: #ffd166; font-weight: 700; margin-left: 0.5rem;">WARN</span>
+                        {% elif entry.level == 'INFO' %}
+                            <span class="log-level" style="color: #8ef6a8; font-weight: 700; margin-left: 0.5rem;">INFO</span>
+                        {% elif entry.level == 'DEBUG' %}
+                            <span class="log-level" style="color: #9fb6ff; font-weight: 700; margin-left: 0.5rem;">DEBUG</span>
+                        {% else %}
+                            <span class="log-level" style="color: #cfcfcf; font-weight: 700; margin-left: 0.5rem;">{{ entry.level }}</span>
+                        {% endif %}
+                        <span class="log-msg" style="color: #e6edf3; margin-left: 0.8rem;">{{ entry.message }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="color: #9aa0a6;">No logs yet. Start an analysis to populate runtime logs.</div>
+                {% endif %}
+            </div>
+        </div>
+
+            {% if simulation_details %}
+            <!-- Simulation Output (visible when simulation ran) -->
+            <div class="container" style="margin-top: 1rem;" id="simulation-output-container">
+                <div class="card" id="simulation-output" style="border-left:4px solid var(--danger-color);">
+                    <h3>Simulation Output</h3>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div style="font-weight:700;">Simulated summary</div>
+                            <div style="color:var(--text-secondary);">Total Endpoints: {{ simulation_details.summary.simulated_total_endpoints }}</div>
+                            <div style="color:var(--text-secondary);">Potential Vulnerabilities: {{ simulation_details.summary.simulated_potential_vulns }}</div>
+                            <div style="color:var(--text-secondary);">Avg. Response: {{ '%.2f'|format(simulation_details.summary.simulated_avg_response) }}s</div>
+                        </div>
+                        {% if anomaly_detection %}
+                        <div style="text-align:right;">
+                            <div style="font-weight:700;">Anomaly</div>
+                            {% if anomaly_detection.anomaly %}
+                                <div style="font-size:1.3rem;color:#db4437;font-weight:700;">YES</div>
+                            {% else %}
+                                <div style="font-size:1.3rem;color:#0f9d58;font-weight:700;">NO</div>
+                            {% endif %}
+                            <div style="color:var(--text-secondary);">Probability: {{ '%.2f'|format(anomaly_detection.probability or 0) }}</div>
+                            <div style="color:var(--text-secondary);">Model: {{ anomaly_detection.model }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div style="margin-top:0.75rem;color:var(--text-secondary);font-size:0.9rem;">Generated at: {{ simulation_details.generated_at }}</div>
+                </div>
+            </div>
+            {% endif %}
+    </div>
+
+
+                        <div class="container">
+                            <!-- API Analysis Form at the Top -->
+                            <div class="section" id="dashboard-form-section" {% if not show_form %}style="display:none;"{% endif %}>
+                                <div class="section-header">
+                                    <h2><i class="fas fa-search"></i> API Analysis</h2>
+                                </div>
+                                <div class="section-content">
+                                    <form action="/analyze-web" method="post" class="analysis-form" id="dashboard-form">
+                                        <div class="form-group">
+                                            <label>
+                                                <i class="fas fa-link"></i>
+                                                Swagger/OpenAPI URL:
+                                            </label>
+                                            <div class="input-group">
+                                                <input type="text" name="url" required placeholder="https://api.example.com/swagger.json" class="form-input">
+                                                <div class="input-hint">Enter the URL of your Swagger/OpenAPI specification</div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>
+                                                <i class="fas fa-key"></i>
+                                                Authorization Token:
+                                            </label>
+                                            <div class="input-group">
+                                                <input type="text" name="token" placeholder="Bearer token or API key" class="form-input">
+                                                <div class="input-hint">Optional: Provide an authentication token for secured endpoints</div>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="submit-button">
+                                            <i class="fas fa-radar"></i>
+                                            Start Security Scan
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <!-- New Scan Button (only show if form is hidden) -->
+                            <div id="new-scan-btn-container" style="text-align:center; margin-bottom:2rem;" {% if show_form %}style="display:none;"{% endif %}>
+                                <button class="topbar-btn" style="background:var(--primary-color);color:white;font-size:1.1rem;padding:0.7em 2em;" onclick="resetDashboard()">
+                                    <i class="fas fa-plus"></i> New Scan
+                                </button>
+                            </div>
+
+                            <!-- Dashboard Header -->
+                            <div class="dashboard-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;">
+                                <div>
+                                    <h1 style="font-size:2.2rem;font-weight:700;color:var(--primary-color);margin-bottom:0.2em;">API Security Dashboard</h1>
+                                    <div style="color:var(--text-secondary);font-size:1.1rem;">Comprehensive API Security & Performance Overview</div>
+                                </div>
+                                <div style="display:flex;gap:1rem;align-items:center;">
+                                    <button class="topbar-btn" style="background:var(--primary-color);color:white;"><i class="fas fa-plus"></i> New Scan</button>
+                                    <button class="topbar-btn" style="background:var(--bg-secondary);color:var(--primary-color);border:1px solid var(--primary-color);"><i class="fas fa-download"></i> Export</button>
+                                </div>
+                            </div>
+                            <!-- Anomaly Detection Card (visible when available) -->
+                            {% if anomaly_detection %}
+                            <div style="margin-top:1rem; width:100%;">
+                                <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+                                    <div style="display:flex;gap:1rem;align-items:center;">
+                                        {% if anomaly_detection.anomaly %}
+                                            <i class="fas fa-thermometer-three-quarters" style="font-size:2rem;color:#db4437"></i>
+                                        {% else %}
+                                            <i class="fas fa-thermometer-three-quarters" style="font-size:2rem;color:#0f9d58"></i>
+                                        {% endif %}
+                                        <div>
+                                            <div style="font-size:1rem;color:var(--text-secondary);">Anomaly Detection</div>
+                                            <div style="font-size:1.4rem;font-weight:700;">{{ 'ANOMALY' if anomaly_detection.anomaly else 'NORMAL' }}</div>
+                                            <div style="color:var(--text-secondary);font-size:0.9rem;">Model: {{ anomaly_detection.model }}{% if anomaly_detection.note %} ({{ anomaly_detection.note }}){% endif %}</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align:right;">
+                                        <div style="font-size:1.2rem;font-weight:700;">Probability</div>
+                                        <div style="font-size:1.6rem;color:var(--primary-color);">{{ '%.2f'|format(anomaly_detection.probability or 0) }}</div>
+                                        {% if simulation_details %}
+                                            <div style="font-size:0.8rem;color:var(--text-secondary);">Simulated at: {{ simulation_details.generated_at }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Summary Grid -->
+                            <div class="dashboard-grid" style="margin-bottom:2.5rem;">
+                                <div class="stat-card" style="background:linear-gradient(120deg,#e3f2fd,#fff);">
+                                    <div style="display:flex;align-items:center;gap:0.7rem;">
+                                        <i class="fas fa-route" style="font-size:2rem;color:var(--primary-color);"></i>
+                                        <div>
+                                            <div style="font-size:1.1rem;color:var(--text-secondary);">Total Endpoints</div>
+                                            <div style="font-size:2rem;font-weight:700;">{{ api_analysis.endpoint_stats.total }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="stat-card" style="background:linear-gradient(120deg,#e8f5e9,#fff);">
+                                    <div style="display:flex;align-items:center;gap:0.7rem;">
+                                        <i class="fas fa-shield-alt" style="font-size:2rem;color:var(--success-color);"></i>
+                                        <div>
+                                            <div style="font-size:1.1rem;color:var(--text-secondary);">Secured Endpoints</div>
+                                            <div style="font-size:2rem;font-weight:700;">{{ api_analysis.endpoint_stats.secured }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="stat-card" style="background:linear-gradient(120deg,#fffde7,#fff);">
+                                    <div style="display:flex;align-items:center;gap:0.7rem;">
+                                        <i class="fas fa-bug" style="font-size:2rem;color:var(--danger-color);"></i>
+                                        <div>
+                                            <div style="font-size:1.1rem;color:var(--text-secondary);">Vulnerabilities</div>
+                                            <div style="font-size:2rem;font-weight:700;">{{ fuzzing_results.statistics.total_issues or 0 }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="stat-card" style="background:linear-gradient(120deg,#f1f8e9,#fff);">
+                                    <div style="display:flex;align-items:center;gap:0.7rem;">
+                                        <i class="fas fa-tachometer-alt" style="font-size:2rem;color:var(--primary-color);"></i>
+                                        <div>
+                                            <div style="font-size:1.1rem;color:var(--text-secondary);">Avg. Response</div>
+                                            <div style="font-size:2rem;font-weight:700;">{{ '%.2f'|format(fuzzing_results.statistics.average_response_time or 0) }}s</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                    <!-- Tabbed Panel -->
+                    <div class="tab-panel" style="background:var(--bg-secondary);border-radius:12px;box-shadow:var(--shadow-md);padding:0;">
+                        <div class="tab-header" style="display:flex;gap:2rem;padding:1.2rem 2rem 0.5rem 2rem;border-bottom:1px solid var(--border-color);">
+                            <button class="tab-btn active" onclick="showTab('vuln')"><i class="fas fa-bug"></i> Vulnerabilities</button>
+                            <button class="tab-btn" onclick="showTab('endpoints')"><i class="fas fa-network-wired"></i> Endpoints</button>
+                            <button class="tab-btn" onclick="showTab('recs')"><i class="fas fa-lightbulb"></i> Recommendations</button>
+                            <button class="tab-btn" onclick="showTab('perf')"><i class="fas fa-tachometer-alt"></i> Performance</button>
+                        </div>
+                        <div class="tab-content" id="tab-vuln" style="padding:2rem;display:block;">
+                            <!-- Vulnerabilities Section (reuse your existing content here) -->
+                            <h2 style="color:var(--danger-color);margin-bottom:1rem;"><i class="fas fa-bug"></i> Vulnerabilities</h2>
+                            {% if fuzzing_results.potential_vulnerabilities %}
+                                {% for vuln in fuzzing_results.potential_vulnerabilities %}
+                                    <div class="card" style="margin-bottom:1rem;">
+                                        <span class="badge badge-danger">{{ vuln.severity }}</span>
+                                        <strong>{{ vuln.type }}</strong>
+                                        <p>Path: {{ vuln.path }} ({{ vuln.method }})</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>No immediate security concerns found.</p>
+                            {% endif %}
+                        </div>
+                        <div class="tab-content" id="tab-endpoints" style="padding:2rem;display:none;">
+                            <h2 style="color:var(--primary-color);margin-bottom:1rem;"><i class="fas fa-network-wired"></i> Endpoints</h2>
+                            <div class="endpoint-list">
+                                {% for endpoint in api_analysis.endpoints %}
+                                    <div class="endpoint-item">
+                                        <span class="method method-{{ endpoint.method.lower() }}">{{ endpoint.method }}</span>
+                                        {{ endpoint.path }}
+                                        {% if endpoint.deprecated %}
+                                            <span class="badge badge-warning">Deprecated</span>
+                                        {% endif %}
+                                        {% if endpoint.security %}
+                                            <span class="badge badge-success">Secured</span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="tab-content" id="tab-recs" style="padding:2rem;display:none;">
+                            <h2 style="color:var(--primary-color);margin-bottom:1rem;"><i class="fas fa-lightbulb"></i> Recommendations</h2>
+                            {% if recommendations %}
+                                {% for rec in recommendations %}
+                                    <div class="card" style="margin-bottom:1rem;">
+                                        <span class="badge badge-{{ rec.severity.lower() }}">{{ rec.severity }}</span>
+                                        <p>{{ rec.message }}</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>No recommendations at this time.</p>
+                            {% endif %}
+                        </div>
+                        <div class="tab-content" id="tab-perf" style="padding:2rem;display:none;">
+                            <h2 style="color:var(--primary-color);margin-bottom:1rem;"><i class="fas fa-tachometer-alt"></i> Performance</h2>
+                            <div class="chart-container">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+        <!-- Analysis Form -->
+        <div class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-search"></i> API Analysis</h2>
+            </div>
+            <div class="section-content">
+                <form action="/analyze-web" method="post" class="analysis-form">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-link"></i>
+                            Swagger/OpenAPI URL:
+                        </label>
+                        <div class="input-group">
+                            <input type="text" 
+                                   name="url" 
+                                   required 
+                                   placeholder="https://api.example.com/swagger.json"
+                                   class="form-input">
+                            <div class="input-hint">Enter the URL of your Swagger/OpenAPI specification</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-key"></i>
+                            Authorization Token:
+                        </label>
+                        <div class="input-group">
+                            <input type="text" 
+                                   name="token" 
+                                   placeholder="Bearer token or API key"
+                                   class="form-input">
+                            <div class="input-hint">Optional: Provide an authentication token for secured endpoints</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-button">
+                        <i class="fas fa-radar"></i>
+                        Start Security Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if base_url %}
+        <!-- Analysis Overview -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection('analysis-summary')">
+                <h2>
+                    <i class="fas fa-chart-pie"></i>
+                    Analysis Summary
+                </h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div id="analysis-summary" class="section-content">
+                <div class="dashboard-grid">
+                    <!-- Total Endpoints -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fas fa-route"></i>
+                            <h3>Total Endpoints</h3>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ api_analysis.endpoint_stats.total }}</p>
+                            <div class="stat-chart">
+                                <canvas id="endpointsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Score -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Security Score</h3>
+                        </div>
+                        <div class="stat-body">
+                            <div class="security-score score-{{ 'high' if api_analysis.endpoint_stats.secured / api_analysis.endpoint_stats.total > 0.7 else 'medium' if api_analysis.endpoint_stats.secured / api_analysis.endpoint_stats.total > 0.4 else 'low' }}">
+                                {{ "%.1f"|format(api_analysis.endpoint_stats.secured / api_analysis.endpoint_stats.total * 100) }}%
+                            </div>
+                            <p class="stat-label">{{ api_analysis.endpoint_stats.secured }} secured endpoints</p>
+                        </div>
+                    </div>
+
+                    <!-- Vulnerabilities -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fas fa-bug"></i>
+                            <h3>Vulnerabilities</h3>
+                        </div>
+                        <div class="stat-body">
+                            <div class="vulnerability-breakdown">
+                                                                {% set high_width = ((fuzzing_results.statistics.high_risk or 0) / (fuzzing_results.statistics.total_issues or 1) * 100) | round(1) %}
+                                {% set medium_width = ((fuzzing_results.statistics.medium_risk or 0) / (fuzzing_results.statistics.total_issues or 1) * 100) | round(1) %}
+                                {% set low_width = ((fuzzing_results.statistics.low_risk or 0) / (fuzzing_results.statistics.total_issues or 1) * 100) | round(1) %}
+                                
+                                <div class="vuln-bars">
+                                    <div class="vuln-bar-wrapper">
+                                        <label class="vuln-label high">High Risk</label>
+                                        <div class="vuln-bar high" style="--bar-width: {{ high_width }}%" data-value="{{ fuzzing_results.statistics.high_risk or 0 }}">
+                                            <span class="vuln-bar-value">{{ high_width }}%</span>
+                                        </div>
+                                    </div>
+                                    <div class="vuln-bar-wrapper">
+                                        <label class="vuln-label medium">Medium Risk</label>
+                                        <div class="vuln-bar medium" style="--bar-width: {{ medium_width }}%" data-value="{{ fuzzing_results.statistics.medium_risk or 0 }}">
+                                            <span class="vuln-bar-value">{{ medium_width }}%</span>
+                                        </div>
+                                    </div>
+                                    <div class="vuln-bar-wrapper">
+                                        <label class="vuln-label low">Low Risk</label>
+                                        <div class="vuln-bar low" style="--bar-width: {{ low_width }}%" data-value="{{ fuzzing_results.statistics.low_risk or 0 }}">
+                                            <span class="vuln-bar-value">{{ low_width }}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="vuln-summary fade-in">
+                                    <div class="vuln-card high">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        <span class="vuln-count">{{ fuzzing_results.statistics.high_risk or 0 }}</span>
+                                        <span class="vuln-label">High Risk</span>
+                                    </div>
+                                    <div class="vuln-card medium">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <span class="vuln-count">{{ fuzzing_results.statistics.medium_risk or 0 }}</span>
+                                        <span class="vuln-label">Medium Risk</span>
+                                    </div>
+                                    <div class="vuln-card low">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="vuln-count">{{ fuzzing_results.statistics.low_risk or 0 }}</span>
+                                        <span class="vuln-label">Low Risk</span>
+                                    </div>
+                                    <div class="vuln-card total">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <span class="vuln-count">{{ fuzzing_results.statistics.total_issues or 0 }}</span>
+                                        <span class="vuln-label">Total Issues</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <h3>Performance</h3>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ "%.2f"|format(fuzzing_results.statistics.average_response_time) }}s</p>
+                            <p class="stat-label">Average Response Time</p>
+                            <div class="performance-chart">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit">Predict</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2>⚠️ Security Findings</h2>
+            {% if fuzzing_results.potential_vulnerabilities %}
+                {% for vuln in fuzzing_results.potential_vulnerabilities %}
+                <div class="card">
+                    <span class="badge badge-danger">{{ vuln.severity }}</span>
+                    <strong>{{ vuln.type }}</strong>
+                    <p>Path: {{ vuln.path }} ({{ vuln.method }})</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No immediate security concerns found.</p>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h2>� Documented API Endpoints</h2>
+            <div class="endpoint-list">
+                {% for endpoint in api_analysis.endpoints %}
+                <div class="endpoint-item">
+                    <span class="method method-{{ endpoint.method.lower() }}">{{ endpoint.method }}</span>
+                    {{ endpoint.path }}
+                    {% if endpoint.deprecated %}
+                        <span class="badge badge-warning">Deprecated</span>
+                    {% endif %}
+                    {% if endpoint.security %}
+                        <span class="badge badge-success">Secured</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Discovered Hidden Endpoints</h2>
+            <div class="endpoint-list">
+                {% for endpoint in fuzzing_results.discovered_endpoints %}
+                <div class="endpoint-item">
+                    {% for finding in endpoint.findings %}
+                    <div>
+                        <span class="method method-{{ finding.method.lower() }}">{{ finding.method }}</span>
+                        {{ endpoint.path }}
+                        <span class="badge badge-{{ 'danger' if finding.potential_sensitivity == 'high' else 'warning' }}">
+                            Status: {{ finding.status_code }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if api_analysis.security_schemes %}
+        <div class="section">
+            <h2>🔐 Security Schemes</h2>
+            {% for scheme in api_analysis.security_schemes %}
+            <div class="card">
+                <h3>{{ scheme.name }}</h3>
+                <p>Type: {{ scheme.type }}<br>
+                   Location: {{ scheme.location }}<br>
+                   Description: {{ scheme.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if fuzzing_results.cors_findings %}
+        <div class="section">
+            <h2>🌐 CORS Configuration</h2>
+            {% for cors in fuzzing_results.cors_findings %}
+            <div class="card">
+                <p>Path: {{ cors.path }}<br>
+                   Policy: {{ cors.cors_policy }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if auth_results %}
+        <div class="section">
+            <h2>� Authentication Tests</h2>
+            <div class="card">
+                <h3>Token Tests</h3>
+                <p>
+                    Original Token Valid: <span class="badge badge-{{ 'success' if auth_results.valid_token else 'danger' }}">
+                        {{ auth_results.valid_token }}
+                    </span><br>
+                    Status Code: {{ auth_results.status_code }}
+                </p>
+                {% if auth_results.admin_escalation_success is defined %}
+                <h3>Security Tests</h3>
+                <p>
+                    Privilege Escalation Test: 
+                    <span class="badge badge-{{ 'danger' if auth_results.admin_escalation_success else 'success' }}">
+                        {{ 'Vulnerable' if auth_results.admin_escalation_success else 'Protected' }}
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recommendations %}
+        <div class="section">
+            <h2>💡 Recommendations</h2>
+            {% for rec in recommendations %}
+            <div class="card">
+                <span class="badge badge-{{ rec.severity.lower() }}">{{ rec.severity }}</span>
+                <p>{{ rec.message }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if rate_limit_results %}
+<div class="section">
+    <h2>🚦 Rate Limiting Tests</h2>
+    {% for rl in rate_limit_results %}
+    <div class="card">
+        <p><strong>{{ rl.method }} {{ rl.endpoint }}</strong></p>
+        <p>429 responses: {{ rl["429_responses"] }}/{{ rl.tested_requests }}</p>
+        <p>Average response: {{ "%.2f"|format(rl.average_response_time) }}s</p>
+        {% if rl.rate_limit_headers %}
+            <p>RateLimit Headers Found ✅</p>
+        {% else %}
+            <p>No RateLimit Headers ❌</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+        {% endif %}
+    </div>
+
+    <!-- Charts and Interactivity -->
+    <script>
+        // Toggle sections
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Initialize charts if data is available
+        document.addEventListener('DOMContentLoaded', function() {
+            const endpointsCtx = document.getElementById('endpointsChart');
+            const perfCtx = document.getElementById('performanceChart');
+            
+            if (endpointsCtx) {
+                const securedEndpoints = parseInt("{{ api_analysis.endpoint_stats.secured if api_analysis and api_analysis.endpoint_stats else 0 }}");
+                const totalEndpoints = parseInt("{{ api_analysis.endpoint_stats.total if api_analysis and api_analysis.endpoint_stats else 0 }}");
+                
+                new Chart(endpointsCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Secured', 'Unsecured'],
+                        datasets: [{
+                            data: [securedEndpoints, totalEndpoints - securedEndpoints],
+                            backgroundColor: ['#0f9d58', '#db4437']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            if (perfCtx) {
+                const responseTimes = JSON.parse('{{ (fuzzing_results.statistics.response_times if fuzzing_results and fuzzing_results.statistics is defined and fuzzing_results.statistics.response_times is defined else []) | tojson }}');
+
+                
+                new Chart(perfCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: responseTimes.map(rt => rt.timestamp),
+                        datasets: [{
+                            label: 'Response Time (s)',
+                            data: responseTimes.map(rt => rt.time),
+                            borderColor: '#1a73e8',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Theme toggling
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const themeIcon = document.querySelector('.theme-toggle i');
+            themeIcon.classList.toggle('fa-moon');
+            themeIcon.classList.toggle('fa-sun');
+        }
+
+        // Initialize tooltips
+        document.querySelectorAll('[data-tooltip]').forEach(element => {
+            element.addEventListener('mouseenter', e => {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'tooltip';
+                tooltip.textContent = e.target.dataset.tooltip;
+                document.body.appendChild(tooltip);
+                
+                const rect = e.target.getBoundingClientRect();
+                tooltip.style.top = rect.top - tooltip.offsetHeight - 10 + 'px';
+                tooltip.style.left = rect.left + (rect.width - tooltip.offsetWidth) / 2 + 'px';
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                document.querySelector('.tooltip')?.remove();
+            });
+        });
+
+        // Add animation to stat cards
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+    <script>
+    // Hide form after submit, show New Scan button
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('dashboard-form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                setTimeout(function() {
+                    document.getElementById('dashboard-form-section').style.display = 'none';
+                    document.getElementById('new-scan-btn-container').style.display = 'block';
+                }, 100); // Let the form submit first
+            });
+        }
+    });
+
+    // Reset dashboard to show form and hide results
+    function resetDashboard() {
+        // Reload the page to reset state (or you could clear results via AJAX)
+        window.location.href = '/';
+    }
+    </script>
+    {% if simulation_details %}
+    <style>
+        /* temporary highlight for simulation results */
+        .highlight-flash {
+            box-shadow: 0 0 0 3px rgba(219,68,55,0.12);
+            transition: box-shadow 0.5s ease-in-out;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Scroll logs into view and highlight logs & simulation output
+            const logsBox = document.querySelector('.logs-box');
+            const simOut = document.getElementById('simulation-output');
+            if (logsBox) {
+                logsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                logsBox.classList.add('highlight-flash');
+                setTimeout(() => logsBox.classList.remove('highlight-flash'), 2200);
+            }
+            if (simOut) {
+                simOut.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                simOut.classList.add('highlight-flash');
+                setTimeout(() => simOut.classList.remove('highlight-flash'), 2200);
+            }
+        });
+    </script>
+    {% endif %}
+    </body>
+</html>

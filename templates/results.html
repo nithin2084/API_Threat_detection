@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if simulation_details %}Security Simulation Report{% else %}API Security Analysis Report{% endif %}</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Color System - Modern Professional */
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-200: #bfdbfe;
+            --primary-300: #93c5fd;
+            --primary-400: #60a5fa;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --primary-800: #1e40af;
+            --primary-900: #1e3a8a;
+            
+            --success-50: #f0fdf4;
+            --success-100: #dcfce7;
+            --success-200: #bbf7d0;
+            --success-300: #86efac;
+            --success-400: #4ade80;
+            --success-500: #22c55e;
+            --success-600: #16a34a;
+            --success-700: #15803d;
+            --success-800: #166534;
+            --success-900: #14532d;
+            
+            --warning-50: #fffbeb;
+            --warning-100: #fef3c7;
+            --warning-200: #fde68a;
+            --warning-300: #fcd34d;
+            --warning-400: #fbbf24;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+            --warning-700: #b45309;
+            --warning-800: #92400e;
+            --warning-900: #78350f;
+            
+            --danger-50: #fef2f2;
+            --danger-100: #fee2e2;
+            --danger-200: #fecaca;
+            --danger-300: #fca5a5;
+            --danger-400: #f87171;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            --danger-700: #b91c1c;
+            --danger-800: #991b1b;
+            --danger-900: #7f1d1d;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            /* Semantic Colors */
+            --bg-primary: var(--gray-50);
+            --bg-secondary: #ffffff;
+            --bg-tertiary: var(--gray-100);
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-600);
+            --text-tertiary: var(--gray-500);
+            --border-light: var(--gray-200);
+            --border-medium: var(--gray-300);
+            --border-dark: var(--gray-400);
+            
+            /* Shadows */
+            --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* Animations */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Spacing */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            --space-20: 5rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            --radius-full: 9999px;
+            
+            /* Layout */
+            --container-max-width: 1400px;
+            --header-height: 4rem;
+            --sidebar-width: 16rem;
+            --tab-height: 3rem;
+        }
+
+        /* Modern Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Layout Structure */
+        .main-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: var(--header-height);
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-badge {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            color: white;
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .content-wrapper {
+            flex: 1;
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6);
+            width: 100%;
+        }
+
+        /* Tab System */
+        .tab-container {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-bottom: var(--space-8);
+        }
+
+        .tab-nav {
+            display: flex;
+            background-color: var(--bg-tertiary);
+            padding: var(--space-2);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: max-content;
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            position: relative;
+        }
+
+        .tab-button:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .tab-button.active {
+            background-color: var(--bg-secondary);
+            color: var(--primary-600);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+        }
+
+        .tab-button .tab-icon {
+            font-size: 1rem;
+        }
+
+        .tab-content {
+            padding: var(--space-8);
+            min-height: 600px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn var(--transition-normal) ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Components */
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all var(--transition-normal);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .card-header {
+            padding: var(--space-6);
+            border-bottom: 1px solid var(--border-light);
+            background-color: var(--bg-tertiary);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .card-body {
+            padding: var(--space-6);
+        }
+
+        .card-footer {
+            padding: var(--space-6);
+            border-top: 1px solid var(--border-light);
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            gap: var(--space-6);
+        }
+
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+        @media (max-width: 1024px) {
+            .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 640px) {
+            .grid-cols-4,
+            .grid-cols-3,
+            .grid-cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-500);
+        }
+
+        .stat-card.success::before { background: var(--success-500); }
+        .stat-card.warning::before { background: var(--warning-500); }
+        .stat-card.danger::before { background: var(--danger-500); }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: var(--space-3);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive { color: var(--success-600); }
+        .stat-change.negative { color: var(--danger-600); }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: var(--space-4);
+            }
+            
+            .header-content {
+                padding: 0 var(--space-4);
+            }
+            
+            .tab-content {
+                padding: var(--space-6) var(--space-4);
+            }
+            
+            .card-body,
+            .card-header,
+            .card-footer {
+                padding: var(--space-4);
+            }
+            
+            .stat-card {
+                padding: var(--space-4);
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-light);
+            border-radius: 50%;
+            border-top-color: var(--primary-500);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-indicator.success {
+            background-color: var(--success-100);
+            color: var(--success-800);
+        }
+
+        .status-indicator.warning {
+            background-color: var(--warning-100);
+            color: var(--warning-800);
+        }
+
+        .status-indicator.danger {
+            background-color: var(--danger-100);
+            color: var(--danger-800);
+        }
+
+        .status-indicator.info {
+            background-color: var(--primary-100);
+            color: var(--primary-800);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-600);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-700);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-200);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-300);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-600);
+            border: 2px solid var(--primary-600);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-600);
+            color: white;
+        }
+    </style>
+</head>
+<body data-base-url="{{ base_url or '' }}">
+    <div class="main-layout">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <i class="fas fa-shield-alt" style="color: var(--primary-600); font-size: 1.5rem;"></i>
+                    <h1>{% if simulation_details %}Security Simulation{% else %}API Security Analysis{% endif %}</h1>
+                    {% if simulation_details %}
+                        <span class="header-badge">Simulation</span>
+                    {% else %}
+                        <span class="header-badge">Live Analysis</span>
+                    {% endif %}
+                </div>
+                <div class="header-actions">
+                    <span class="status-indicator info">
+                        <i class="fas fa-clock"></i>
+                        {{ analysis_duration or "N/A" }}
+                    </span>
+                    {% if base_url %}
+                    <span class="status-indicator success">
+                        <i class="fas fa-link"></i>
+                        Connected
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content-wrapper">
+            <!-- Input Form (show when no analysis data exists) -->
+            {% if show_form %}
+            <div class="card" style="margin-bottom: var(--space-8);">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-rocket" style="color: var(--primary-600);"></i>
+                        Start Security Analysis
+                    </h3>
+                    <p class="card-subtitle">Enter your API's OpenAPI/Swagger specification URL to begin comprehensive security analysis</p>
+                </div>
+                <div class="card-body">
+                    <form action="/analyze-web" method="post" style="display: flex; flex-direction: column; gap: var(--space-6);">
+                        <div>
+                            <label for="url" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">
+                                API Specification URL *
+                            </label>
+                            <input 
+                                type="url" 
+                                id="url" 
+                                name="url" 
+                                required 
+                                placeholder="https://api.example.com/openapi.json or https://api.example.com/swagger.json"
+                                style="width: 100%; padding: var(--space-4); border: 2px solid var(--border-medium); border-radius: var(--radius-md); font-size: 1rem; transition: border-color var(--transition-fast);"
+                                onfocus="this.style.borderColor='var(--primary-500)'"
+                                onblur="this.style.borderColor='var(--border-medium)'; validateUrl(this);"
+                                onkeyup="if(event.key === 'Enter') return; setTimeout(() => validateUrl(this), 500);"
+                            />
+                            <div style="margin-top: var(--space-2); font-size: 0.875rem; color: var(--text-secondary);">
+                                <i class="fas fa-info-circle"></i>
+                                Provide the direct URL to your OpenAPI 3.0 or Swagger 2.0 specification file
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="token" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">
+                                Authentication Token (Optional)
+                            </label>
+                            <input 
+                                type="text" 
+                                id="token" 
+                                name="token" 
+                                placeholder="Bearer token or API key for authenticated endpoints"
+                                style="width: 100%; padding: var(--space-4); border: 2px solid var(--border-medium); border-radius: var(--radius-md); font-size: 1rem; transition: border-color var(--transition-fast);"
+                                onfocus="this.style.borderColor='var(--primary-500)'"
+                                onblur="this.style.borderColor='var(--border-medium)'"
+                            />
+                            <div style="margin-top: var(--space-2); font-size: 0.875rem; color: var(--text-secondary);">
+                                <i class="fas fa-key"></i>
+                                Optional: Provide authentication credentials to test secured endpoints
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: var(--space-4); align-items: center;">
+                            <button type="submit" class="btn btn-primary" id="analyzeBtn" style="flex: 0 0 auto;">
+                                <i class="fas fa-search"></i>
+                                Start Analysis
+                            </button>
+                            <a href="/simulate" class="btn btn-outline" style="flex: 0 0 auto;">
+                                <i class="fas fa-flask"></i>
+                                Try Simulation
+                            </a>
+                            <button type="button" class="btn btn-secondary" onclick="fillExampleUrl()" style="flex: 0 0 auto;">
+                                <i class="fas fa-magic"></i>
+                                Use Example
+                            </button>
+                            <div style="flex: 1; text-align: right;">
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                    <i class="fas fa-shield-alt" style="color: var(--success-600);"></i>
+                                    Secure • No data stored • Privacy protected
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Examples Section -->
+                    <div style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border-light);">
+                        <h4 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);">
+                            <i class="fas fa-lightbulb" style="color: var(--warning-600);"></i>
+                            Example URLs
+                        </h4>
+                        <div class="grid grid-cols-2" style="gap: var(--space-4);">
+                            <div style="padding: var(--space-4); background: var(--gray-100); border-radius: var(--radius-md);">
+                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">OpenAPI 3.0</div>
+                                <code style="font-size: 0.875rem; color: var(--text-secondary); word-break: break-all;">
+                                    https://petstore3.swagger.io/api/v3/openapi.json
+                                </code>
+                            </div>
+                            <div style="padding: var(--space-4); background: var(--gray-100); border-radius: var(--radius-md);">
+                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">Swagger 2.0</div>
+                                <code style="font-size: 0.875rem; color: var(--text-secondary); word-break: break-all;">
+                                    https://petstore.swagger.io/v2/swagger.json
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Preview -->
+                    <div style="margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border-light);">
+                        <h4 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);">
+                            <i class="fas fa-star" style="color: var(--primary-600);"></i>
+                            What You'll Get
+                        </h4>
+                        <div class="grid grid-cols-3" style="gap: var(--space-4);">
+                            <div style="text-align: center; padding: var(--space-4);">
+                                <i class="fas fa-search" style="font-size: 2rem; color: var(--primary-600); margin-bottom: var(--space-2);"></i>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">API Discovery</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Complete endpoint mapping and analysis</div>
+                            </div>
+                            <div style="text-align: center; padding: var(--space-4);">
+                                <i class="fas fa-shield-alt" style="font-size: 2rem; color: var(--success-600); margin-bottom: var(--space-2);"></i>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Security Assessment</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Vulnerability detection and risk scoring</div>
+                            </div>
+                            <div style="text-align: center; padding: var(--space-4);">
+                                <i class="fas fa-brain" style="font-size: 2rem; color: var(--warning-600); margin-bottom: var(--space-2);"></i>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">AI Analysis</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Machine learning anomaly detection</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="tab-container">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-button active" data-tab="overview">
+                        <i class="fas fa-tachometer-alt tab-icon"></i>
+                        Overview
+                    </button>
+                    <button class="tab-button" data-tab="analysis">
+                        <i class="fas fa-search tab-icon"></i>
+                        API Analysis
+                    </button>
+                    <button class="tab-button" data-tab="security">
+                        <i class="fas fa-shield-alt tab-icon"></i>
+                        Security Findings
+                    </button>
+                    <button class="tab-button" data-tab="vulnerabilities">
+                        <i class="fas fa-exclamation-triangle tab-icon"></i>
+                        Vulnerabilities
+                    </button>
+                    {% if anomaly_detection %}
+                    <button class="tab-button" data-tab="anomaly">
+                        <i class="fas fa-brain tab-icon"></i>
+                        AI Detection
+                    </button>
+                    {% endif %}
+                    <button class="tab-button" data-tab="logs">
+                        <i class="fas fa-list-alt tab-icon"></i>
+                        Logs & Reports
+                    </button>
+                </nav>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Overview Tab -->
+                    <div class="tab-panel active" id="overview">
+                        <div class="grid grid-cols-4">
+                            <!-- Overview Stats -->
+                            {% if api_analysis and api_analysis.endpoint_stats %}
+                            <div class="stat-card">
+                                <div class="stat-value">{{ api_analysis.endpoint_stats.total or 0 }}</div>
+                                <div class="stat-label">Total Endpoints</div>
+                                {% if api_analysis.endpoint_stats.total > 10 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    High Coverage
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="stat-card success">
+                                <div class="stat-value">{{ api_analysis.endpoint_stats.secured or 0 }}</div>
+                                <div class="stat-label">Secured Endpoints</div>
+                                {% if api_analysis.endpoint_stats.secured > 0 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-shield-check"></i>
+                                    Protected
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+                            <div class="stat-card warning">
+                                <div class="stat-value">{{ fuzzing_results.potential_vulnerabilities|length or 0 }}</div>
+                                <div class="stat-label">Vulnerabilities Found</div>
+                                {% if fuzzing_results.potential_vulnerabilities|length > 0 %}
+                                <div class="stat-change negative">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Requires Attention
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            
+                            {% if fuzzing_results and fuzzing_results.statistics %}
+                            <div class="stat-card">
+                                <div class="stat-value">{{ "%.2f"|format(fuzzing_results.statistics.average_response_time or 0) }}s</div>
+                                <div class="stat-label">Avg Response Time</div>
+                                {% if fuzzing_results.statistics.average_response_time < 1.0 %}
+                                <div class="stat-change positive">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    Fast
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Quick Summary Cards -->
+                        <div class="grid grid-cols-2" style="margin-top: var(--space-8);">
+                            <!-- Security Score Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-shield-alt" style="color: var(--primary-600);"></i>
+                                        Security Score
+                                    </h3>
+                                    <p class="card-subtitle">Overall security assessment</p>
+                                </div>
+                                <div class="card-body">
+                                    {% set total_endpoints = api_analysis.endpoint_stats.total or 0 %}
+                                    {% set secured_endpoints = api_analysis.endpoint_stats.secured or 0 %}
+                                    {% set security_score = ((secured_endpoints / total_endpoints * 100) if total_endpoints > 0 else 0) | round(1) %}
+                                    
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
+                                        <span style="font-size: 3rem; font-weight: 800; color: 
+                                            {% if security_score >= 80 %}var(--success-600){% elif security_score >= 60 %}var(--warning-600){% else %}var(--danger-600){% endif %};">
+                                            {{ security_score }}%
+                                        </span>
+                                        <div style="text-align: right;">
+                                            {% if security_score >= 80 %}
+                                                <div class="status-indicator success">Excellent</div>
+                                            {% elif security_score >= 60 %}
+                                                <div class="status-indicator warning">Good</div>
+                                            {% else %}
+                                                <div class="status-indicator danger">Needs Improvement</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="background-color: var(--gray-200); height: 8px; border-radius: var(--radius-full); overflow: hidden;">
+                                        <div style="height: 100%; width: {{ security_score }}%; background: linear-gradient(90deg, 
+                                            {% if security_score >= 80 %}var(--success-500), var(--success-600){% elif security_score >= 60 %}var(--warning-500), var(--warning-600){% else %}var(--danger-500), var(--danger-600){% endif %}); 
+                                            border-radius: var(--radius-full); transition: width 1s ease-out;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Risk Assessment Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-exclamation-triangle" style="color: var(--warning-600);"></i>
+                                        Risk Assessment
+                                    </h3>
+                                    <p class="card-subtitle">Vulnerability breakdown</p>
+                                </div>
+                                <div class="card-body">
+                                    {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+                                        {% set high_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "High") | list | length %}
+                                        {% set medium_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Medium") | list | length %}
+                                        {% set low_risk = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Low") | list | length %}
+                                        
+                                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4);">
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger-600);">{{ high_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">High Risk</div>
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning-600);">{{ medium_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Medium Risk</div>
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600);">{{ low_risk }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Low Risk</div>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div style="text-align: center; padding: var(--space-6);">
+                                            <i class="fas fa-shield-check" style="font-size: 3rem; color: var(--success-500); margin-bottom: var(--space-4);"></i>
+                                            <p style="color: var(--text-secondary);">No vulnerabilities detected</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Analysis Tab -->
+                    <div class="tab-panel" id="analysis">
+                        {% if api_analysis %}
+                        <!-- API Overview Cards -->
+                        <div class="grid grid-cols-3" style="margin-bottom: var(--space-8);">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-server" style="color: var(--primary-600);"></i>
+                                        Base URL
+                                    </h3>
+                                </div>
+                                <div class="card-body">
+                                    <p style="font-family: monospace; background: var(--gray-100); padding: var(--space-2); border-radius: var(--radius-sm); word-break: break-all;">
+                                        {{ base_url or "N/A" }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-code" style="color: var(--success-600);"></i>
+                                        API Version
+                                    </h3>
+                                </div>
+                                <div class="card-body">
+                                    <p style="font-size: 1.25rem; font-weight: 600;">
+                                        {{ api_analysis.version or "Not Specified" }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-info-circle" style="color: var(--warning-600);"></i>
+                                        OpenAPI Spec
+                                    </h3>
+                                </div>
+                                <div class="card-body">
+                                    {% if api_analysis.openapi_version %}
+                                    <span class="status-indicator success">
+                                        <i class="fas fa-check"></i>
+                                        v{{ api_analysis.openapi_version }}
+                                    </span>
+                                    {% else %}
+                                    <span class="status-indicator warning">
+                                        <i class="fas fa-question"></i>
+                                        Unknown
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Endpoint Statistics -->
+                        {% if api_analysis.endpoint_stats %}
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-chart-bar" style="color: var(--primary-600);"></i>
+                                    Endpoint Statistics
+                                </h3>
+                                <p class="card-subtitle">Breakdown of API endpoints by security and status</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-4">
+                                    <div style="text-align: center; padding: var(--space-4);">
+                                        <div style="font-size: 2rem; font-weight: 800; color: var(--primary-600);">
+                                            {{ api_analysis.endpoint_stats.total or 0 }}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                            Total Endpoints
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; padding: var(--space-4);">
+                                        <div style="font-size: 2rem; font-weight: 800; color: var(--success-600);">
+                                            {{ api_analysis.endpoint_stats.secured or 0 }}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                            Secured
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; padding: var(--space-4);">
+                                        <div style="font-size: 2rem; font-weight: 800; color: var(--warning-600);">
+                                            {{ api_analysis.endpoint_stats.deprecated or 0 }}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                            Deprecated
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; padding: var(--space-4);">
+                                        <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary);">
+                                            {{ ((api_analysis.endpoint_stats.total or 0) - (api_analysis.endpoint_stats.secured or 0)) }}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                            Unsecured
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Endpoints List -->
+                        {% if api_analysis.endpoints %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-list" style="color: var(--primary-600);"></i>
+                                    Discovered Endpoints
+                                </h3>
+                                <p class="card-subtitle">{{ api_analysis.endpoints|length }} endpoints found</p>
+                            </div>
+                            <div class="card-body">
+                                <div style="overflow-x: auto;">
+                                    <table style="width: 100%; border-collapse: collapse;">
+                                        <thead>
+                                            <tr style="border-bottom: 2px solid var(--border-medium);">
+                                                <th style="text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.025em;">Method</th>
+                                                <th style="text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.025em;">Path</th>
+                                                <th style="text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.025em;">Description</th>
+                                                <th style="text-align: center; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.025em;">Security</th>
+                                                <th style="text-align: center; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.025em;">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for endpoint in api_analysis.endpoints %}
+                                            <tr style="border-bottom: 1px solid var(--border-light); transition: background-color var(--transition-fast);" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                                <td style="padding: var(--space-4);">
+                                                    {% set method = endpoint.method or endpoint.methods[0] if endpoint.methods else 'GET' %}
+                                                    <span class="status-indicator 
+                                                        {% if method == 'GET' %}info
+                                                        {% elif method == 'POST' %}success
+                                                        {% elif method == 'PUT' or method == 'PATCH' %}warning
+                                                        {% elif method == 'DELETE' %}danger
+                                                        {% else %}info{% endif %}">
+                                                        {{ method }}
+                                                    </span>
+                                                </td>
+                                                <td style="padding: var(--space-4);">
+                                                    <code style="background: var(--gray-100); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: 0.875rem;">
+                                                        {{ endpoint.path }}
+                                                    </code>
+                                                </td>
+                                                <td style="padding: var(--space-4); color: var(--text-secondary);">
+                                                    {{ endpoint.description or endpoint.summary or 'No description' }}
+                                                </td>
+                                                <td style="padding: var(--space-4); text-align: center;">
+                                                    {% if endpoint.security %}
+                                                        <i class="fas fa-shield-alt" style="color: var(--success-600);" title="Secured"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-unlock" style="color: var(--warning-600);" title="Unsecured"></i>
+                                                    {% endif %}
+                                                </td>
+                                                <td style="padding: var(--space-4); text-align: center;">
+                                                    {% if endpoint.deprecated %}
+                                                        <span class="status-indicator warning">
+                                                            <i class="fas fa-exclamation-triangle"></i>
+                                                            Deprecated
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="status-indicator success">
+                                                            <i class="fas fa-check"></i>
+                                                            Active
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <div class="card">
+                            <div class="card-body" style="text-align: center; padding: var(--space-16);">
+                                <i class="fas fa-search" style="font-size: 4rem; color: var(--gray-400); margin-bottom: var(--space-4);"></i>
+                                <h3 style="color: var(--text-secondary); margin-bottom: var(--space-2);">No API Analysis Data</h3>
+                                <p style="color: var(--text-tertiary);">Run an analysis to see detailed API information</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Security Findings Tab -->
+                    <div class="tab-panel" id="security">
+                        <!-- Authentication Testing Results -->
+                        {% if auth_results %}
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-key" style="color: var(--primary-600);"></i>
+                                    Authentication Testing
+                                </h3>
+                                <p class="card-subtitle">Results from authentication endpoint testing</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-2">
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: var(--space-3); color: var(--text-primary);">Test Results</h4>
+                                        {% if auth_results.success %}
+                                            <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);">
+                                                <i class="fas fa-check-circle" style="color: var(--success-600); font-size: 1.5rem;"></i>
+                                                <div>
+                                                    <div style="font-weight: 600; color: var(--success-600);">Authentication Successful</div>
+                                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">Valid credentials accepted</div>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);">
+                                                <i class="fas fa-times-circle" style="color: var(--danger-600); font-size: 1.5rem;"></i>
+                                                <div>
+                                                    <div style="font-weight: 600; color: var(--danger-600);">Authentication Failed</div>
+                                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ auth_results.error or "Unknown error" }}</div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: var(--space-3); color: var(--text-primary);">Response Details</h4>
+                                        <div style="background: var(--gray-100); padding: var(--space-3); border-radius: var(--radius-md); font-family: monospace; font-size: 0.875rem;">
+                                            Status: {{ auth_results.status_code or "N/A" }}<br>
+                                            Response Time: {{ auth_results.response_time or "N/A" }}ms
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Security Headers Analysis -->
+                        {% if api_analysis and api_analysis.security_headers %}
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-shield-alt" style="color: var(--warning-600);"></i>
+                                    Security Headers Analysis
+                                </h3>
+                                <p class="card-subtitle">HTTP security headers assessment</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-2">
+                                    {% for header, status in api_analysis.security_headers.items() %}
+                                    <div style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-3); border: 1px solid var(--border-light); border-radius: var(--radius-md); margin-bottom: var(--space-2);">
+                                        <div>
+                                            <div style="font-weight: 600; color: var(--text-primary);">{{ header }}</div>
+                                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Security Header</div>
+                                        </div>
+                                        {% if status %}
+                                            <span class="status-indicator success">
+                                                <i class="fas fa-check"></i>
+                                                Present
+                                            </span>
+                                        {% else %}
+                                            <span class="status-indicator danger">
+                                                <i class="fas fa-times"></i>
+                                                Missing
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- CORS Analysis -->
+                        {% if fuzzing_results and fuzzing_results.cors_findings %}
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-globe" style="color: var(--danger-600);"></i>
+                                    CORS Configuration
+                                </h3>
+                                <p class="card-subtitle">Cross-Origin Resource Sharing analysis</p>
+                            </div>
+                            <div class="card-body">
+                                {% if fuzzing_results.cors_findings %}
+                                    <div style="background: var(--danger-50); border: 1px solid var(--danger-200); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+                                        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3);">
+                                            <i class="fas fa-exclamation-triangle" style="color: var(--danger-600);"></i>
+                                            <span style="font-weight: 600; color: var(--danger-800);">CORS Issues Detected</span>
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--danger-700);">
+                                            Permissive CORS policies detected that may allow unauthorized cross-origin requests.
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="overflow-x: auto;">
+                                        <table style="width: 100%; border-collapse: collapse;">
+                                            <thead>
+                                                <tr style="border-bottom: 2px solid var(--border-medium);">
+                                                    <th style="text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary);">Endpoint</th>
+                                                    <th style="text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary);">CORS Policy</th>
+                                                    <th style="text-align: center; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--text-secondary);">Risk Level</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for finding in fuzzing_results.cors_findings %}
+                                                <tr style="border-bottom: 1px solid var(--border-light);">
+                                                    <td style="padding: var(--space-4);">
+                                                        <code style="background: var(--gray-100); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);">
+                                                            {{ finding.path }}
+                                                        </code>
+                                                    </td>
+                                                    <td style="padding: var(--space-4);">
+                                                        <code style="color: var(--danger-600); font-weight: 600;">
+                                                            {{ finding.cors_policy }}
+                                                        </code>
+                                                    </td>
+                                                    <td style="padding: var(--space-4); text-align: center;">
+                                                        {% if finding.cors_policy == "*" %}
+                                                            <span class="status-indicator danger">High</span>
+                                                        {% else %}
+                                                            <span class="status-indicator warning">Medium</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div style="text-align: center; padding: var(--space-8);">
+                                        <i class="fas fa-shield-check" style="font-size: 3rem; color: var(--success-500); margin-bottom: var(--space-4);"></i>
+                                        <p style="color: var(--text-secondary);">No CORS issues detected</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Security Recommendations -->
+                        {% if recommendations %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-lightbulb" style="color: var(--warning-600);"></i>
+                                    Security Recommendations
+                                </h3>
+                                <p class="card-subtitle">Suggested security improvements</p>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+                                    {% for rec in recommendations %}
+                                    <div style="border: 1px solid 
+                                        {% if rec.severity == 'High' %}var(--danger-200){% elif rec.severity == 'Medium' %}var(--warning-200){% else %}var(--primary-200){% endif %}; 
+                                        border-radius: var(--radius-md); padding: var(--space-4); background-color: 
+                                        {% if rec.severity == 'High' %}var(--danger-50){% elif rec.severity == 'Medium' %}var(--warning-50){% else %}var(--primary-50){% endif %};">
+                                        <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);">
+                                            <span class="status-indicator 
+                                                {% if rec.severity == 'High' %}danger{% elif rec.severity == 'Medium' %}warning{% else %}info{% endif %}">
+                                                {{ rec.severity }}
+                                            </span>
+                                            <span style="font-weight: 600; color: var(--text-primary);">{{ rec.type }}</span>
+                                        </div>
+                                        <p style="color: var(--text-secondary); margin: 0;">{{ rec.message }}</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="card">
+                            <div class="card-body" style="text-align: center; padding: var(--space-16);">
+                                <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--gray-400); margin-bottom: var(--space-4);"></i>
+                                <h3 style="color: var(--text-secondary); margin-bottom: var(--space-2);">No Security Data Available</h3>
+                                <p style="color: var(--text-tertiary);">Run a security analysis to see detailed findings</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Vulnerabilities Tab -->
+                    <div class="tab-panel" id="vulnerabilities">
+                        {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+                        <!-- Vulnerability Summary -->
+                        <div class="grid grid-cols-3" style="margin-bottom: var(--space-8);">
+                            {% set high_vulns = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "High") | list %}
+                            {% set medium_vulns = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Medium") | list %}
+                            {% set low_vulns = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Low") | list %}
+                            
+                            <div class="stat-card danger">
+                                <div class="stat-value">{{ high_vulns | length }}</div>
+                                <div class="stat-label">High Risk Vulnerabilities</div>
+                                {% if high_vulns | length > 0 %}
+                                <div class="stat-change negative">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Critical Issues
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="stat-card warning">
+                                <div class="stat-value">{{ medium_vulns | length }}</div>
+                                <div class="stat-label">Medium Risk Vulnerabilities</div>
+                                {% if medium_vulns | length > 0 %}
+                                <div class="stat-change negative">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    Needs Attention
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-value">{{ low_vulns | length }}</div>
+                                <div class="stat-label">Low Risk Issues</div>
+                                {% if low_vulns | length > 0 %}
+                                <div class="stat-change">
+                                    <i class="fas fa-info-circle"></i>
+                                    Monitor
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Vulnerability Breakdown Chart -->
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-chart-pie" style="color: var(--primary-600);"></i>
+                                    Vulnerability Distribution
+                                </h3>
+                                <p class="card-subtitle">Visual breakdown by severity level</p>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: flex; align-items: center; gap: var(--space-8);">
+                                    <div style="flex: 1;">
+                                        <canvas id="vulnerabilityChart" width="400" height="200"></canvas>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                            <div style="width: 16px; height: 16px; background: var(--danger-500); border-radius: 50%;"></div>
+                                            <span style="font-size: 0.875rem; color: var(--text-secondary);">High Risk ({{ high_vulns | length }})</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                            <div style="width: 16px; height: 16px; background: var(--warning-500); border-radius: 50%;"></div>
+                                            <span style="font-size: 0.875rem; color: var(--text-secondary);">Medium Risk ({{ medium_vulns | length }})</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                            <div style="width: 16px; height: 16px; background: var(--success-500); border-radius: 50%;"></div>
+                                            <span style="font-size: 0.875rem; color: var(--text-secondary);">Low Risk ({{ low_vulns | length }})</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Vulnerability List -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-list-ul" style="color: var(--danger-600);"></i>
+                                    Detailed Vulnerability Report
+                                </h3>
+                                <p class="card-subtitle">{{ fuzzing_results.potential_vulnerabilities | length }} vulnerabilities identified</p>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: flex; flex-direction: column; gap: var(--space-6);">
+                                    {% for vuln in fuzzing_results.potential_vulnerabilities %}
+                                    <div style="border: 1px solid 
+                                        {% if vuln.severity == 'High' %}var(--danger-200){% elif vuln.severity == 'Medium' %}var(--warning-200){% else %}var(--success-200){% endif %}; 
+                                        border-radius: var(--radius-lg); padding: var(--space-6); background-color: 
+                                        {% if vuln.severity == 'High' %}var(--danger-50){% elif vuln.severity == 'Medium' %}var(--warning-50){% else %}var(--success-50){% endif %};">
+                                        
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
+                                            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                                                <i class="fas 
+                                                    {% if vuln.type == 'SQL Injection' %}fa-database
+                                                    {% elif vuln.type == 'XSS' %}fa-code
+                                                    {% elif vuln.type == 'CSRF' %}fa-shield-alt
+                                                    {% elif vuln.type == 'Path Traversal' %}fa-folder-open
+                                                    {% elif vuln.type == 'Config Exposure' %}fa-cog
+                                                    {% elif vuln.type == 'Weak Auth' %}fa-key
+                                                    {% else %}fa-exclamation-triangle{% endif %}" 
+                                                    style="color: 
+                                                        {% if vuln.severity == 'High' %}var(--danger-600){% elif vuln.severity == 'Medium' %}var(--warning-600){% else %}var(--success-600){% endif %}; 
+                                                        font-size: 1.5rem;"></i>
+                                                <div>
+                                                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1);">
+                                                        {{ vuln.type }}
+                                                    </h4>
+                                                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">
+                                                        {{ vuln.endpoint or vuln.path }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span class="status-indicator 
+                                                {% if vuln.severity == 'High' %}danger{% elif vuln.severity == 'Medium' %}warning{% else %}success{% endif %}">
+                                                <i class="fas 
+                                                    {% if vuln.severity == 'High' %}fa-exclamation-triangle
+                                                    {% elif vuln.severity == 'Medium' %}fa-exclamation-circle
+                                                    {% else %}fa-info-circle{% endif %}"></i>
+                                                {{ vuln.severity }} Risk
+                                            </span>
+                                        </div>
+
+                                        {% if vuln.description %}
+                                        <div style="margin-bottom: var(--space-4);">
+                                            <h5 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">Description</h5>
+                                            <p style="color: var(--text-secondary); line-height: 1.6; margin: 0;">{{ vuln.description }}</p>
+                                        </div>
+                                        {% endif %}
+
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+                                            <div>
+                                                <h5 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">Technical Details</h5>
+                                                <div style="background: rgba(0,0,0,0.05); padding: var(--space-3); border-radius: var(--radius-md); font-family: monospace; font-size: 0.875rem;">
+                                                    <div><strong>Method:</strong> {{ vuln.method or 'GET' }}</div>
+                                                    <div><strong>Path:</strong> {{ vuln.path or vuln.endpoint }}</div>
+                                                    {% if vuln.status_code %}
+                                                    <div><strong>Status:</strong> {{ vuln.status_code }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <h5 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-2);">Recommended Actions</h5>
+                                                <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                                                    {% if vuln.severity == 'High' %}
+                                                        <div style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;">
+                                                            <i class="fas fa-exclamation-triangle" style="color: var(--danger-600);"></i>
+                                                            <span>Immediate remediation required</span>
+                                                        </div>
+                                                        <div style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;">
+                                                            <i class="fas fa-shield-alt" style="color: var(--danger-600);"></i>
+                                                            <span>Apply security patches</span>
+                                                        </div>
+                                                    {% elif vuln.severity == 'Medium' %}
+                                                        <div style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;">
+                                                            <i class="fas fa-clock" style="color: var(--warning-600);"></i>
+                                                            <span>Schedule for next sprint</span>
+                                                        </div>
+                                                        <div style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;">
+                                                            <i class="fas fa-eye" style="color: var(--warning-600);"></i>
+                                                            <span>Monitor for exploitation</span>
+                                                        </div>
+                                                    {% else %}
+                                                        <div style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;">
+                                                            <i class="fas fa-list-check" style="color: var(--success-600);"></i>
+                                                            <span>Add to maintenance backlog</span>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="card">
+                            <div class="card-body" style="text-align: center; padding: var(--space-16);">
+                                <i class="fas fa-shield-check" style="font-size: 4rem; color: var(--success-500); margin-bottom: var(--space-4);"></i>
+                                <h3 style="color: var(--success-600); margin-bottom: var(--space-2);">No Vulnerabilities Detected</h3>
+                                <p style="color: var(--text-secondary);">Your API appears to be secure based on our analysis</p>
+                                <div style="display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-6);">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600);">✓</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Security Headers</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600);">✓</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Input Validation</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600);">✓</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Authentication</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Anomaly Detection Tab -->
+                    {% if anomaly_detection %}
+                    <div class="tab-panel" id="anomaly">
+                        <!-- Anomaly Detection Result -->
+                        <div class="grid grid-cols-2" style="margin-bottom: var(--space-8);">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-brain" style="color: var(--primary-600);"></i>
+                                        AI Detection Result
+                                    </h3>
+                                    <p class="card-subtitle">Machine learning analysis outcome</p>
+                                </div>
+                                <div class="card-body" style="text-align: center;">
+                                    {% if anomaly_detection.anomaly %}
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-4);">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: var(--danger-500);"></i>
+                                        <div>
+                                            <div style="font-size: 2rem; font-weight: 800; color: var(--danger-600); margin-bottom: var(--space-2);">
+                                                ANOMALY DETECTED
+                                            </div>
+                                            <div style="color: var(--text-secondary);">
+                                                Suspicious activity patterns identified
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-4);">
+                                        <i class="fas fa-shield-check" style="font-size: 4rem; color: var(--success-500);"></i>
+                                        <div>
+                                            <div style="font-size: 2rem; font-weight: 800; color: var(--success-600); margin-bottom: var(--space-2);">
+                                                NORMAL BEHAVIOR
+                                            </div>
+                                            <div style="color: var(--text-secondary);">
+                                                No suspicious patterns detected
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-percentage" style="color: var(--warning-600);"></i>
+                                        Confidence Score
+                                    </h3>
+                                    <p class="card-subtitle">Model prediction confidence</p>
+                                </div>
+                                <div class="card-body">
+                                    {% set probability = anomaly_detection.probability or 0 %}
+                                    <div style="display: flex; align-items: center; gap: var(--space-6);">
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 3rem; font-weight: 800; color: 
+                                                {% if probability >= 0.8 %}var(--danger-600)
+                                                {% elif probability >= 0.6 %}var(--warning-600)
+                                                {% elif probability >= 0.4 %}var(--primary-600)
+                                                {% else %}var(--success-600){% endif %};">
+                                                {{ "%.1f"|format(probability * 100) }}%
+                                            </div>
+                                            <div style="color: var(--text-secondary); margin-top: var(--space-2);">
+                                                Model: {{ anomaly_detection.model or "Unknown" }}
+                                            </div>
+                                        </div>
+                                        <div style="width: 100px; height: 100px; position: relative;">
+                                            <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                                <path d="M18 2.0845
+                                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                    fill="none"
+                                                    stroke="var(--gray-200)"
+                                                    stroke-width="2"/>
+                                                <path d="M18 2.0845
+                                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                    fill="none"
+                                                    stroke="{% if probability >= 0.8 %}var(--danger-500){% elif probability >= 0.6 %}var(--warning-500){% elif probability >= 0.4 %}var(--primary-500){% else %}var(--success-500){% endif %}"
+                                                    stroke-width="2"
+                                                    stroke-dasharray="{{ probability * 100 }}, 100"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Model Information -->
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-cogs" style="color: var(--primary-600);"></i>
+                                    Model Information
+                                </h3>
+                                <p class="card-subtitle">Details about the AI model used for analysis</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-3">
+                                    <div style="text-align: center; padding: var(--space-4); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-600); margin-bottom: var(--space-1);">
+                                            Random Forest
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                            Algorithm Type
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; padding: var(--space-4); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-600); margin-bottom: var(--space-1);">
+                                            {{ anomaly_detection.model or "v1.0" }}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                            Model Version
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; padding: var(--space-4); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning-600); margin-bottom: var(--space-1);">
+                                            Multi-feature
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                            Analysis Type
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if anomaly_detection.note %}
+                                <div style="margin-top: var(--space-6); padding: var(--space-4); background: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-md);">
+                                    <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                        <i class="fas fa-info-circle" style="color: var(--primary-600);"></i>
+                                        <span style="font-weight: 600; color: var(--primary-800);">Model Note</span>
+                                    </div>
+                                    <p style="color: var(--primary-700); margin: 0;">{{ anomaly_detection.note }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Analysis Features -->
+                        {% if simulation_details %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-chart-line" style="color: var(--success-600);"></i>
+                                    Feature Analysis
+                                </h3>
+                                <p class="card-subtitle">Input features used for anomaly detection</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-2">
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: var(--space-4); color: var(--text-primary);">System Metrics</h4>
+                                        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-2); background: var(--gray-100); border-radius: var(--radius-sm);">
+                                                <span style="font-size: 0.875rem; color: var(--text-secondary);">Total Endpoints</span>
+                                                <span style="font-weight: 600;">{{ simulation_details.summary.simulated_total_endpoints or 0 }}</span>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-2); background: var(--gray-100); border-radius: var(--radius-sm);">
+                                                <span style="font-size: 0.875rem; color: var(--text-secondary);">Potential Vulnerabilities</span>
+                                                <span style="font-weight: 600;">{{ simulation_details.summary.simulated_potential_vulns or 0 }}</span>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-2); background: var(--gray-100); border-radius: var(--radius-sm);">
+                                                <span style="font-size: 0.875rem; color: var(--text-secondary);">Avg Response Time</span>
+                                                <span style="font-weight: 600;">{{ "%.2f"|format(simulation_details.summary.simulated_avg_response or 0) }}s</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: var(--space-4); color: var(--text-primary);">Risk Assessment</h4>
+                                        <div style="padding: var(--space-4); border: 2px dashed 
+                                            {% if anomaly_detection.anomaly %}var(--danger-300){% else %}var(--success-300){% endif %}; 
+                                            border-radius: var(--radius-md); text-align: center;">
+                                            {% if anomaly_detection.anomaly %}
+                                                <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: var(--danger-500); margin-bottom: var(--space-2);"></i>
+                                                <div style="font-weight: 600; color: var(--danger-600);">High Risk Pattern Detected</div>
+                                                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                                    Recommend immediate investigation
+                                                </div>
+                                            {% else %}
+                                                <i class="fas fa-shield-check" style="font-size: 2rem; color: var(--success-500); margin-bottom: var(--space-2);"></i>
+                                                <div style="font-weight: 600; color: var(--success-600);">Low Risk Profile</div>
+                                                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1);">
+                                                    Normal operational patterns
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Logs & Reports Tab -->
+                    <div class="tab-panel" id="logs">
+                        <!-- Report Generation -->
+                        <div class="card" style="margin-bottom: var(--space-8);">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-file-download" style="color: var(--primary-600);"></i>
+                                    Export Reports
+                                </h3>
+                                <p class="card-subtitle">Download analysis results in various formats</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-3">
+                                    <button class="btn btn-primary" onclick="downloadReport('pdf')">
+                                        <i class="fas fa-file-pdf"></i>
+                                        PDF Report
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="downloadReport('json')">
+                                        <i class="fas fa-file-code"></i>
+                                        JSON Data
+                                    </button>
+                                    <button class="btn btn-outline" onclick="downloadReport('csv')">
+                                        <i class="fas fa-file-csv"></i>
+                                        CSV Export
+                                    </button>
+                                </div>
+                                
+                                <div style="margin-top: var(--space-6); padding: var(--space-4); background: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-md);">
+                                    <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                                        <i class="fas fa-info-circle" style="color: var(--primary-600);"></i>
+                                        <span style="font-weight: 600; color: var(--primary-800);">Report Contents</span>
+                                    </div>
+                                    <ul style="color: var(--primary-700); margin: 0; padding-left: var(--space-4); font-size: 0.875rem; line-height: 1.6;">
+                                        <li>Executive summary with risk assessment</li>
+                                        <li>Detailed vulnerability analysis</li>
+                                        <li>Security recommendations and remediation steps</li>
+                                        <li>Technical findings and evidence</li>
+                                        {% if anomaly_detection %}
+                                        <li>AI-based anomaly detection results</li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Logs -->
+                        {% if logs %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-terminal" style="color: var(--gray-600);"></i>
+                                    System Logs
+                                </h3>
+                                <p class="card-subtitle">Real-time analysis logs ({{ logs|length }} entries)</p>
+                                <div style="display: flex; gap: var(--space-2);">
+                                    <button class="btn btn-secondary" onclick="toggleLogLevel('all')" id="btn-all">All</button>
+                                    <button class="btn btn-outline" onclick="toggleLogLevel('error')" id="btn-error">Errors</button>
+                                    <button class="btn btn-outline" onclick="toggleLogLevel('warning')" id="btn-warning">Warnings</button>
+                                    <button class="btn btn-outline" onclick="toggleLogLevel('info')" id="btn-info">Info</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div style="max-height: 500px; overflow-y: auto; background: var(--gray-900); border-radius: var(--radius-md); padding: var(--space-4);">
+                                    <div id="log-container">
+                                        {% for log in logs %}
+                                        <div class="log-entry log-{{ log.level.lower() }}" 
+                                             style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4;">
+                                            <span style="color: var(--gray-400); font-size: 0.75rem; min-width: 80px; flex-shrink: 0;">
+                                                {{ log.timestamp.split('T')[1].split('.')[0] if 'T' in log.timestamp else log.timestamp }}
+                                            </span>
+                                            <span style="color: 
+                                                {% if log.level == 'ERROR' %}#ff6b6b
+                                                {% elif log.level == 'WARNING' %}#ffd93d
+                                                {% elif log.level == 'INFO' %}#74c0fc
+                                                {% else %}#51cf66{% endif %}; 
+                                                font-weight: 600; min-width: 60px; flex-shrink: 0;">
+                                                {{ log.level }}
+                                            </span>
+                                            <span style="color: #f8f9fa; flex: 1;">{{ log.message }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: var(--space-4); display: flex; justify-content: between; gap: var(--space-4);">
+                                    <button class="btn btn-secondary" onclick="clearLogs()">
+                                        <i class="fas fa-trash"></i>
+                                        Clear Logs
+                                    </button>
+                                    <button class="btn btn-outline" onclick="exportLogs()">
+                                        <i class="fas fa-download"></i>
+                                        Export Logs
+                                    </button>
+                                    <div style="flex: 1;"></div>
+                                    <button class="btn btn-primary" onclick="refreshLogs()">
+                                        <i class="fas fa-sync-alt"></i>
+                                        Refresh
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="card">
+                            <div class="card-body" style="text-align: center; padding: var(--space-16);">
+                                <i class="fas fa-list-alt" style="font-size: 4rem; color: var(--gray-400); margin-bottom: var(--space-4);"></i>
+                                <h3 style="color: var(--text-secondary); margin-bottom: var(--space-2);">No Logs Available</h3>
+                                <p style="color: var(--text-tertiary);">Run an analysis to generate system logs</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global variables
+        let currentLogLevel = 'all';
+        let vulnerabilityChart = null;
+
+        // Enhanced tab functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+
+                    // Remove active class from all buttons and panels
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabPanels.forEach(panel => panel.classList.remove('active'));
+
+                    // Add active class to clicked button and corresponding panel
+                    this.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+
+                    // Initialize charts when vulnerability tab is opened
+                    if (targetTab === 'vulnerabilities') {
+                        setTimeout(initVulnerabilityChart, 100);
+                    }
+                });
+            });
+
+            // Initialize on page load
+            initVulnerabilityChart();
+        });
+
+        // Vulnerability Chart
+        function initVulnerabilityChart() {
+            const canvas = document.getElementById('vulnerabilityChart');
+            if (!canvas || vulnerabilityChart) return;
+
+            const ctx = canvas.getContext('2d');
+            
+            {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+            {% set high_count = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "High") | list | length %}
+            {% set medium_count = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Medium") | list | length %}
+            {% set low_count = fuzzing_results.potential_vulnerabilities | selectattr("severity", "equalto", "Low") | list | length %}
+            
+            vulnerabilityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                    datasets: [{
+                        data: [{{ high_count }}, {{ medium_count }}, {{ low_count }}],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(34, 197, 94, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(34, 197, 94, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+            {% endif %}
+        }
+
+        // Log filtering functionality
+        function toggleLogLevel(level) {
+            currentLogLevel = level;
+            const logEntries = document.querySelectorAll('.log-entry');
+            const buttons = document.querySelectorAll('[id^="btn-"]');
+            
+            // Update button states
+            buttons.forEach(btn => {
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-outline');
+            });
+            document.getElementById(`btn-${level}`).classList.add('btn-secondary');
+            document.getElementById(`btn-${level}`).classList.remove('btn-outline');
+            
+            // Filter log entries
+            logEntries.forEach(entry => {
+                if (level === 'all') {
+                    entry.style.display = 'flex';
+                } else {
+                    const entryLevel = entry.className.split(' ')[1]; // log-error, log-info, etc.
+                    entry.style.display = entryLevel === `log-${level}` ? 'flex' : 'none';
+                }
+            });
+        }
+
+        // Report download functionality
+        function downloadReport(format) {
+            // Create report data
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                format: format,
+                {% if api_analysis %}
+                api_analysis: {{ api_analysis | tojson }},
+                {% endif %}
+                {% if fuzzing_results %}
+                fuzzing_results: {{ fuzzing_results | tojson }},
+                {% endif %}
+                {% if anomaly_detection %}
+                anomaly_detection: {{ anomaly_detection | tojson }},
+                {% endif %}
+                {% if auth_results %}
+                auth_results: {{ auth_results | tojson }}
+                {% endif %}
+            };
+
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            button.disabled = true;
+
+            // Simulate report generation (replace with actual implementation)
+            setTimeout(() => {
+                if (format === 'json') {
+                    downloadJSON(reportData, 'security-analysis-report.json');
+                } else if (format === 'csv') {
+                    downloadCSV(reportData, 'security-analysis-report.csv');
+                } else if (format === 'pdf') {
+                    // Call the PDF generation endpoint
+                    generatePDFReport();
+                }
+                
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+
+        // Utility functions
+        function downloadJSON(data, filename) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadCSV(data, filename) {
+            // Convert vulnerability data to CSV
+            let csv = 'Type,Severity,Endpoint,Method,Description\n';
+            
+            {% if fuzzing_results and fuzzing_results.potential_vulnerabilities %}
+            const vulnerabilities = {{ fuzzing_results.potential_vulnerabilities | tojson }};
+            vulnerabilities.forEach(vuln => {
+                csv += `"${vuln.type || ''}","${vuln.severity || ''}","${vuln.endpoint || vuln.path || ''}","${vuln.method || ''}","${(vuln.description || '').replace(/"/g, '""')}"\n`;
+            });
+            {% endif %}
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearLogs() {
+            if (confirm('Are you sure you want to clear all logs?')) {
+                document.getElementById('log-container').innerHTML = '<div style="color: #f8f9fa; text-align: center; padding: 2rem;">Logs cleared</div>';
+            }
+        }
+
+        function exportLogs() {
+            {% if logs %}
+            const logs = {{ logs | tojson }};
+            let logText = '';
+            logs.forEach(log => {
+                logText += `[${log.timestamp}] ${log.level}: ${log.message}\n`;
+            });
+            
+            const blob = new Blob([logText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'security-analysis-logs.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            {% else %}
+            alert('No logs available to export');
+            {% endif %}
+        }
+
+        function refreshLogs() {
+            // This would typically make an AJAX call to get fresh logs
+            location.reload();
+        }
+
+        // Smooth scrolling for internal links
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' && e.target.getAttribute('href').startsWith('#')) {
+                e.preventDefault();
+                const targetId = e.target.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+
+        // Add loading states to buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn') && !e.target.disabled) {
+                const button = e.target;
+                const originalText = button.innerHTML;
+                
+                // Skip if it's a report download button (handled separately)
+                if (button.onclick && button.onclick.toString().includes('downloadReport')) {
+                    return;
+                }
+                
+                // Add subtle loading effect
+                button.style.opacity = '0.7';
+                setTimeout(() => {
+                    button.style.opacity = '1';
+                }, 200);
+            }
+        });
+
+        // Form enhancement functions
+        function fillExampleUrl() {
+            const urlInput = document.getElementById('url');
+            if (urlInput) {
+                urlInput.value = 'https://petstore3.swagger.io/api/v3/openapi.json';
+                urlInput.focus();
+                
+                // Add visual feedback
+                urlInput.style.backgroundColor = 'var(--primary-50)';
+                setTimeout(() => {
+                    urlInput.style.backgroundColor = '';
+                }, 1000);
+            }
+        }
+
+        // Enhanced form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form[action="/analyze-web"]');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            if (form && analyzeBtn) {
+                form.addEventListener('submit', function(e) {
+                    // Update button state
+                    const originalText = analyzeBtn.innerHTML;
+                    analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                    analyzeBtn.disabled = true;
+                    
+                    // Show progress indicator
+                    const progressBar = document.createElement('div');
+                    progressBar.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 0%;
+                        height: 3px;
+                        background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+                        transition: width 0.3s ease;
+                        z-index: 9999;
+                    `;
+                    document.body.appendChild(progressBar);
+                    
+                    // Animate progress
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress = Math.min(progress + Math.random() * 20, 90);
+                        progressBar.style.width = progress + '%';
+                        
+                        if (progress >= 90) {
+                            clearInterval(progressInterval);
+                        }
+                    }, 200);
+                    
+                    // If something goes wrong, reset after 30 seconds
+                    setTimeout(() => {
+                        if (analyzeBtn.disabled) {
+                            analyzeBtn.innerHTML = originalText;
+                            analyzeBtn.disabled = false;
+                            if (progressBar.parentNode) {
+                                progressBar.remove();
+                            }
+                        }
+                    }, 30000);
+                });
+            }
+        });
+
+        // URL validation
+        function validateUrl(input) {
+            const url = input.value.trim();
+            const isValid = url.match(/^https?:\/\/.+\.(json|yaml|yml)$/i) || url.includes('swagger') || url.includes('openapi');
+            
+            if (url && !isValid) {
+                input.style.borderColor = 'var(--danger-500)';
+                showTooltip(input, 'Please enter a valid OpenAPI/Swagger URL ending in .json, .yaml, or containing "swagger"/"openapi"');
+            } else {
+                input.style.borderColor = 'var(--border-medium)';
+                hideTooltip(input);
+            }
+        }
+
+        function showTooltip(element, message) {
+            hideTooltip(element); // Remove existing tooltip
+            
+            const tooltip = document.createElement('div');
+            tooltip.className = 'url-tooltip';
+            tooltip.innerHTML = message;
+            tooltip.style.cssText = `
+                position: absolute;
+                background: var(--danger-600);
+                color: white;
+                padding: var(--space-2) var(--space-3);
+                border-radius: var(--radius-sm);
+                font-size: 0.75rem;
+                margin-top: var(--space-1);
+                z-index: 1000;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            
+            element.parentNode.style.position = 'relative';
+            element.parentNode.appendChild(tooltip);
+        }
+
+        function hideTooltip(element) {
+            const tooltip = element.parentNode.querySelector('.url-tooltip');
+            if (tooltip) {
+                tooltip.remove();
+            }
+        }
+
+        // Auto-update timestamps (if needed)
+        function updateTimestamps() {
+            const timestamps = document.querySelectorAll('[data-timestamp]');
+            timestamps.forEach(element => {
+                const timestamp = new Date(element.getAttribute('data-timestamp'));
+                const now = new Date();
+                const diff = Math.floor((now - timestamp) / 1000);
+                
+                if (diff < 60) {
+                    element.textContent = `${diff}s ago`;
+                } else if (diff < 3600) {
+                    element.textContent = `${Math.floor(diff / 60)}m ago`;
+                } else {
+                    element.textContent = `${Math.floor(diff / 3600)}h ago`;
+                }
+            });
+        }
+
+        // Update every minute
+        setInterval(updateTimestamps, 60000);
+        
+        // PDF Generation Function
+        async function generatePDFReport() {
+            try {
+                // Get the URL from the current form data (if available) or use a default
+                const urlInput = document.querySelector('input[name="url"]');
+                let apiUrl = '';
+                
+                if (urlInput && urlInput.value) {
+                    apiUrl = urlInput.value;
+                } else {
+                    // Try to extract from the current page data
+                    const baseUrlElement = document.querySelector('[data-base-url]');
+                    if (baseUrlElement) {
+                        apiUrl = baseUrlElement.getAttribute('data-base-url') + '/openapi.json';
+                    } else {
+                        // Fallback: ask user for URL
+                        apiUrl = prompt('Please enter the OpenAPI/Swagger URL for PDF generation:');
+                        if (!apiUrl) {
+                            return;
+                        }
+                    }
+                }
+                
+                // Show loading state
+                const button = document.querySelector('button[onclick*="downloadReport(\'pdf\')"]');
+                if (button) {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+                    button.disabled = true;
+                }
+                
+                // Prepare the request data
+                const requestData = {
+                    url: apiUrl
+                };
+                
+                // Make the API call to generate PDF
+                const response = await fetch('/download-pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status} ${response.statusText}`);
+                }
+                
+                // Get the PDF blob
+                const blob = await response.blob();
+                
+                // Create download link
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                
+                // Get filename from response headers or use default
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'security_analysis_report.pdf';
+                if (contentDisposition) {
+                    const matches = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (matches && matches[1]) {
+                        filename = matches[1].replace(/['"]/g, '');
+                    }
+                }
+                
+                link.download = filename;
+                
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Clean up the object URL
+                window.URL.revokeObjectURL(downloadUrl);
+                
+                // Show success message
+                showNotification('PDF report generated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showNotification('Failed to generate PDF report. Please try again.', 'error');
+            } finally {
+                // Reset button state
+                const button = document.querySelector('button[onclick*="downloadReport(\'pdf\')"]');
+                if (button) {
+                    button.innerHTML = '<i class="fas fa-file-pdf"></i> PDF Report';
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // Notification system for PDF generation feedback
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: var(--space-4);
+                border-radius: var(--radius-md);
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 400px;
+                box-shadow: var(--shadow-lg);
+                transition: all var(--transition-normal);
+                transform: translateX(100%);
+            `;
+            
+            // Set background color based on type
+            if (type === 'success') {
+                notification.style.backgroundColor = 'var(--success-600)';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = 'var(--danger-600)';
+            } else {
+                notification.style.backgroundColor = 'var(--primary-600)';
+            }
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
